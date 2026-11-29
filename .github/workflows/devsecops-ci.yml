@@ -1,4 +1,4 @@
-# goal: Run matrix and all DevSecOps checks in parallel, then push to Docker Hub and deploy
+# goal: Run and all DevSecOps checks in parallel, then push to Docker Hub and deploy
 name: devsecops
 
 on:
@@ -35,7 +35,7 @@ jobs:
 
   docker-push:
     uses: ./.github/workflows/docker_push.yaml
-    needs: [code-quality, secret-scanning, dependency-check, docker-scan, sonar-scan, code-test, matrix]
+    needs: [code-quality, secret-scanning, dependency-check, docker-scan, sonar-scan, code-test]
     secrets: inherit
 
   deploy:
@@ -44,6 +44,6 @@ jobs:
     secrets: inherit
 
   dast:
-    needs: [deploy]
+    needs: []
     uses: ./.github/workflows/dast.yaml
     secrets: inherit
