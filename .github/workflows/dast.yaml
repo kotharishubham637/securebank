@@ -19,7 +19,7 @@ jobs:
           grep -q '^DB_PASSWORD=' .env && sed -i "s|^DB_PASSWORD=.*|DB_PASSWORD=$DB_PASSWORD|" .env || echo "DB_PASSWORD=$DB_PASSWORD" >> .env
           docker compose up -d
           sleep 20
-          docker compose exec -T backend node src/scripts/initDb.js
+          docker compose exec -T backend node <ACTUAL_PATH_FROM_ABOVE>
           for i in {1..15}; do
             curl -sf http://localhost:8080/api/health && break
             sleep 2
