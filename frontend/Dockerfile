@@ -13,7 +13,7 @@ RUN npm run build
 
 # ---- Stage 2: serve static files with unprivileged Nginx ----------------------
 # nginx-unprivileged runs as a non-root user and listens on 8080.
-FROM nginxinc/nginx-unprivileged:stable-alpine
+FROM nginxinc/nginx-unprivileged:alpine
 USER root
 RUN apk update && apk upgrade --no-cache
 USER 101
