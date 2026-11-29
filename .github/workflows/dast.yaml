@@ -15,7 +15,7 @@ jobs:
         env:
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
         run: |
-          cp .env.example .env 2>/dev/null || true
+          printf "DB_ROOT_PASSWORD=%s\nDB_USER=%s\nDB_NAME=%s\nDB_PASSWORD=%s\nJWT_SECRET=%s\n" "${{ secrets.DB_ROOT_PASSWORD }}" "${{ vars.DB_USER }}" "${{ vars.DB_NAME }}" "${{ secrets.DB_PASSWORD }}" "${{ secrets.JWT_SECRET }}" > .env
           grep -q '^DB_PASSWORD=' .env && sed -i "s|^DB_PASSWORD=.*|DB_PASSWORD=$DB_PASSWORD|" .env || echo "DB_PASSWORD=$DB_PASSWORD" >> .env
           docker compose up -d
           sleep 20
@@ -35,4 +35,4 @@ jobs:
 
       - name: Cleanup Containers
         if: always()
-        run: docker compose down -v
+        run: DB_ROOT_PASSWORD=dummy DB_USER=dummy DB_NAME=dummy DB_PASSWORD=dummy JWT_SECRET=dummy docker compose down -v
