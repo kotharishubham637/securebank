@@ -2,7 +2,7 @@
 name: dependency check
 
 on:
-  workflow_dispatch:
+  workflow_call:
   push:
     branches:
       - master
