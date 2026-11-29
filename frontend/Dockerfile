@@ -3,7 +3,7 @@
 # ---- Stage 1: build the React app -------------------------------------------
 FROM node:24-alpine AS build
 USER root
-RUN apk update RUN apk update && apk upgrade --no-cacheRUN apk update && apk upgrade --no-cache apk upgrade --no-cache
+RUN apk update && apk upgrade --no-cache
 USER 101
 WORKDIR /app
 COPY package.json package-lock.json ./
@@ -17,7 +17,7 @@ RUN npm run build
 # nginx-unprivileged runs as a non-root user and listens on 8080.
 FROM nginxinc/nginx-unprivileged:stable-alpine
 USER root
-RUN apk update RUN apk update && apk upgrade --no-cacheRUN apk update && apk upgrade --no-cache apk upgrade --no-cache
+RUN apk update && apk upgrade --no-cache
 USER 101
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist /usr/share/nginx/html

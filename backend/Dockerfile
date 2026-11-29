@@ -20,6 +20,8 @@ COPY --from=deps --chown=app:app /app/node_modules ./node_modules
 COPY --chown=app:app package.json package-lock.json ./
 COPY --chown=app:app src ./src
 
+USER root
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 USER app
 EXPOSE 5000
 
