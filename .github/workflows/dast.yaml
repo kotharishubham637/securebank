@@ -1,0 +1,39 @@
+# goal: to ensure that my running application is free from OWASP top 10 securities issue
+name: OWASP ZAP DAST Scan
+
+on:
+  workflow_call:
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Code Checkout
+        uses: actions/checkout@v7
+
+      - name: Create .env and Start Application & Database
+        env:
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+        run: |
+          printf "DB_ROOT_PASSWORD=%s\nDB_USER=%s\nDB_NAME=%s\nDB_PASSWORD=%s\nJWT_SECRET=%s\n" "${{ secrets.DB_ROOT_PASSWORD }}" "${{ vars.DB_USER }}" "${{ vars.DB_NAME }}" "${{ secrets.DB_PASSWORD }}" "${{ secrets.JWT_SECRET }}" > .env
+          grep -q '^DB_PASSWORD=' .env && sed -i "s|^DB_PASSWORD=.*|DB_PASSWORD=$DB_PASSWORD|" .env || echo "DB_PASSWORD=$DB_PASSWORD" >> .env
+          docker compose up -d
+          sleep 20
+          for i in {1..15}; do
+            curl -sf http://localhost:8080/api/health && break
+            sleep 2
+          done
+
+      - name: OWASP ZAP Baseline Scan
+        uses: zaproxy/action-baseline@v0.15.0
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          target: http://localhost:8080/
+          fail_action: false
+
+      - name: Cleanup Containers
+        if: always()
+        run: DB_ROOT_PASSWORD=dummy DB_USER=dummy DB_NAME=dummy DB_PASSWORD=dummy JWT_SECRET=dummy docker compose down -v

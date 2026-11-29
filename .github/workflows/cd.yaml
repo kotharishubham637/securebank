@@ -1,0 +1,20 @@
+name: CD
+
+on:
+  workflow_call:
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Create .env with generated secrets
+        run: |
+          printf "NODE_ENV=production\nPORT=5000\nDB_HOST=database\nDB_PORT=3306\nDB_USER=bankuser\nDB_PASSWORD=%s\nDB_NAME=securebank\nDB_ROOT_PASSWORD=%s\nJWT_SECRET=%s\nJWT_EXPIRES_IN=1h\nFRONTEND_PORT=8080\nBCRYPT_ROUNDS=12\nCORS_ORIGIN=\nFORCE_HTTPS=false\n" "$(openssl rand -hex 16)" "$(openssl rand -hex 16)" "$(openssl rand -hex 48)" > .env
+
+      - name: Build and restart containers
+        run: |
+          docker compose down -v
+          docker compose up -d --build

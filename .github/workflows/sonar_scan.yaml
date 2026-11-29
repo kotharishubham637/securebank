@@ -1,0 +1,29 @@
+# goal: To check whether the application code coverage does not have security threats
+
+name: sonar-qube-scan
+
+on:
+  workflow_call:
+
+jobs:
+  sonarqube:
+    runs-on: self-hosted
+    steps:
+      - name: code checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Ensure local SonarQube is running
+        run: |
+          docker start sonarqube 2>/dev/null || docker run -d --name sonarqube -p 9000:9000 sonarqube:community
+          for i in {1..30}; do
+            curl -sf http://localhost:9000/api/system/status | grep -q '"status":"UP"' && break
+            sleep 3
+          done
+
+      - name: SonarQube Scan
+        uses: SonarSource/sonarqube-scan-action@v5
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: http://localhost:9000

@@ -1,0 +1,47 @@
+name: code-test
+
+on:
+  workflow_call:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [backend, frontend]
+    steps:
+      - name: code-checkout
+        uses: actions/checkout@v4
+
+      - name: Start MySQL test database
+        if: matrix.app == 'backend'
+        run: |
+          docker compose -f docker-compose.test.yml up -d testdb
+          for i in {1..30}; do
+            docker compose -f docker-compose.test.yml exec -T testdb mysqladmin ping -h 127.0.0.1 -uroot -ptestroot --silent && break
+            sleep 2
+          done
+
+      - name: Setup NodeJs
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: '${{ matrix.app }}/package-lock.json'
+
+      - name: Install npm Packages
+        working-directory: ${{ matrix.app }}
+        run: npm ci
+
+      - name: run tests
+        working-directory: ${{ matrix.app }}
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3307
+          DB_USER: bankuser
+          DB_PASSWORD: testpass
+          DB_NAME: securebank_test
+          NODE_ENV: test
+          RATE_LIMIT_DISABLED: 'true'
+        run: JWT_SECRET=$(openssl rand -hex 32) npm test --if-present
