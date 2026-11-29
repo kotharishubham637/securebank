@@ -42,7 +42,6 @@ jobs:
           DB_USER: bankuser
           DB_PASSWORD: testpass
           DB_NAME: securebank_test
-          JWT_SECRET: test-jwt-secret-key-at-least-32-chars-long
           NODE_ENV: test
           RATE_LIMIT_DISABLED: 'true'
-        run: npm test --if-present
+        run: JWT_SECRET=$(openssl rand -hex 32) npm test --if-present
