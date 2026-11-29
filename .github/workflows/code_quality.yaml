@@ -30,9 +30,11 @@ jobs:
           node-version: 24
 
       - name: Install Node.js dependencies
+        working-directory: ./backend
         run: npm install --legacy-peer-deps
 
       - name: Run linters
+        working-directory: ./backend
         run: npm run lint
 
       - name: Perform CodeQL SAST Analysis
