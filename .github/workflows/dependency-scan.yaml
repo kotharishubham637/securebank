@@ -3,10 +3,7 @@ name: dependency check
 
 on:
   workflow_call:
-  push:
-    branches:
-      - master
-
+  
 jobs:
   dependency-scan:
     runs-on: ubuntu-latest

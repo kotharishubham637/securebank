@@ -2,9 +2,6 @@ name: code quality
 
 on:
   workflow_call:
-  push:
-    branches:
-      - master
 
 permissions:
   actions: read
