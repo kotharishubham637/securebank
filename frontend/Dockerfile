@@ -7,7 +7,7 @@ RUN apk update && apk upgrade --no-cache
 USER 101
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci
+RUN npm ci --maxsockets 1
 COPY index.html vite.config.js ./
 COPY public ./public
 COPY src ./src
