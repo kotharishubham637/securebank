@@ -18,9 +18,13 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 24
+          cache: 'npm'
+          cache-dependency-path: 'backend/package-lock.json'
+
 
       - name: Install Node.js dependencies
-        run: npm install
+        working-directory: backend
+        run: npm ci
 
       - name: Run linters
         run: npm run lint
