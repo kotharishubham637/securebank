@@ -3,10 +3,7 @@
 name: docker-scans
 
 on:
-  workflow_dispatch:
-  push:
-    branches:
-      - master
+  workflow_call:
 
 jobs:
   docker-file-lint:
