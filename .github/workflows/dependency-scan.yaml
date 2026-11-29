@@ -27,7 +27,9 @@ jobs:
         run: npm ci
 
       - name: Run linters
+        working-directory: backend
         run: npm run lint
 
       - name: Vulnerability audit
+        working-directory: backend
         run: npm audit --audit-level=high
