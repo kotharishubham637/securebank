@@ -1,4 +1,4 @@
-# goal: To ensure that the Docker file and Docker Compose file are securely tested
+# goal: To ensure that the Dockerfile and Docker Compose file are securely tested
 # goal: To ensure that the Dockerfile is securely linted and scanned
 name: docker-scans
 
@@ -9,35 +9,37 @@ jobs:
   docker-file-lint:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        Files:['frontend','backend','database']
+        Files: ['frontend', 'backend', 'database']
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
 
       - name: Lint Dockerfile with Hadolint
         uses: hadolint/hadolint-action@v3.1.0
         with:
-          dockerfile: Dockerfile
+          dockerfile: ${{ matrix.Files }}/Dockerfile
 
       - name: Set up QEMU
-        uses: docker/setup-qemu-action@v4
+        uses: docker/setup-qemu-action@v3
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
+        uses: docker/setup-buildx-action@v3
 
       - name: Build local Docker image
-        run: docker build -t ${{ matrix.Files }}:scan . 
+        run: docker build -t ${{ matrix.Files }}:scan ./${{ matrix.Files }}
 
       - name: Run Trivy vulnerability scanner
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@0.28.0
         with:
           scan-type: 'image'
-          image-ref: '${{ matrix.Files }}:scan '
+          image-ref: '${{ matrix.Files }}:scan'
           format: 'table'
           exit-code: '1'
           ignore-unfixed: true
           pkg-types: 'os,library'
           severity: 'CRITICAL,HIGH'
           scanners: 'vuln'
+
