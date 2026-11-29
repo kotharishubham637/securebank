@@ -2,12 +2,14 @@
 
 # ---- Dependencies (production only) -----------------------------------------
 FROM node:24-alpine AS deps
+RUN apk update && apk upgrade --no-cache
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 
 # ---- Runtime -----------------------------------------------------------------
 FROM node:24-alpine
+RUN apk update && apk upgrade --no-cache
 ENV NODE_ENV=production
 WORKDIR /app
 
