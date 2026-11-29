@@ -1,0 +1,12 @@
+# Root-level ignore (per-service ignores live in backend/ and frontend/, which are the build contexts).
+**/node_modules
+**/dist
+**/coverage
+**/npm-debug.log
+.env
+.env.*
+!.env.example
+.git
+.gitignore
+certs
+*.md

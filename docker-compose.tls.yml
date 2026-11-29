@@ -1,0 +1,41 @@
+# HTTPS front door. Adds Caddy (automatic certificates) in front of the stack and
+# stops publishing the plain-HTTP frontend port.
+#
+#   DOMAIN=bank.example.com docker compose -f docker-compose.yml -f docker-compose.tls.yml up -d --build
+#
+# * Public domain  -> Caddy obtains and renews a Let's Encrypt certificate (ports 80/443 must be reachable).
+# * Local testing  -> DOMAIN=localhost uses Caddy's internal CA (browser will warn until you trust it).
+#
+# Also set FORCE_HTTPS=true in .env so the API rejects any request that did not arrive over HTTPS.
+
+services:
+  frontend:
+    ports: !reset []
+
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN, e.g. DOMAIN=localhost or bank.example.com}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on:
+      frontend:
+        condition: service_healthy
+    networks:
+      - frontend-net
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  caddy_data:
+  caddy_config:
