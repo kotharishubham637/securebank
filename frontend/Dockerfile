@@ -2,9 +2,7 @@
 
 # ---- Stage 1: build the React app -------------------------------------------
 FROM node:24-alpine AS build
-USER root
 RUN apk update && apk upgrade --no-cache
-USER 101
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --maxsockets 1
