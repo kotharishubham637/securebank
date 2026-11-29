@@ -31,7 +31,6 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           target: http://localhost:8080/
           fail_action: false
-          allow_issue_writing: false
 
       - name: Cleanup Containers
         if: always()
