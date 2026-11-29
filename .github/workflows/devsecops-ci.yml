@@ -1,9 +1,10 @@
-# goal: Run and all DevSecOps checks in parallel, then push to Docker Hub and deploy
+# goal: Run all DevSecOps checks in parallel, then push to Docker Hub, deploy, and run DAST
 name: devsecops
 
 on:
+  workflow_dispatch:
   push:
-    branches: [master]
+    branches: [main]
 
 permissions:
   actions: read
@@ -31,7 +32,7 @@ jobs:
   code-test:
     uses: ./.github/workflows/code_test.yaml
 
-      ##--------- CD ---------##
+  ##--------- CD ---------##
 
   docker-push:
     uses: ./.github/workflows/docker_push.yaml
@@ -44,6 +45,6 @@ jobs:
     secrets: inherit
 
   dast:
-    needs: []
+    needs: [deploy]
     uses: ./.github/workflows/dast.yaml
     secrets: inherit
