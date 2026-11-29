@@ -11,9 +11,6 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Copy example env to .env
-        run: cp .env.example .env
-
       - name: Pull latest images and restart containers
         run: |
           docker compose pull
