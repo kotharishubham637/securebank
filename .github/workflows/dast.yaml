@@ -31,6 +31,7 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           target: http://localhost:8080/
           cmd_options: '-a'
+          cmd_options: '-a'
           fail_action: false
           allow_issue_writing: false
 
