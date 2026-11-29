@@ -3,8 +3,10 @@
 
 name: sonar-qube-scan
 on:
-  workflow_call:
-
+  workflow_dispatch:
+push:
+  branches:
+    - master
 jobs:
   sonarqube:
     runs-on: self-hosted
