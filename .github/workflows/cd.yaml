@@ -1,4 +1,3 @@
-# goal: Deploy the application on the self-hosted runner
 name: CD
 
 on:
@@ -13,22 +12,10 @@ jobs:
 
       - name: Create .env with generated secrets
         run: |
-          cat << ENVEOF > .env
-          NODE_ENV=production
-          PORT=5000
-          DB_HOST=database
-          DB_PORT=3306
-          DB_USER=bankuser
-          DB_PASSWORD=$(openssl rand -hex 16)
-          DB_NAME=securebank
-          DB_ROOT_PASSWORD=$(openssl rand -hex 16)
-          JWT_SECRET=$(openssl rand -hex 48)
-          JWT_EXPIRES_IN=1h
-          FRONTEND_PORT=8080
-          BCRYPT_ROUNDS=12
-          CORS_ORIGIN=
-          FORCE_HTTPS=false
-          ENVEOF
+          printf "NODE_ENV=production\nPORT=5000\nDB_HOST=database\nDB_PORT=3306\nDB_USER=bankuser\nDB_PASSWORD=%s\nDB_NAME=securebank\nDB_ROOT_PASSWORD=%s\nJWT_SECRET=%s\nJWT_EXPIRES_IN=1h\nFRONTEND_PORT=8080\nBCRYPT_ROUNDS=12\nCORS_ORIGIN=\nFORCE_HTTPS=false\n" \
+            "$(openssl rand -hex 16)" \
+            "$(openssl rand -hex 16)" \
+            "$(openssl rand -hex 48)" > .env
 
       - name: Build and restart containers
         run: |
