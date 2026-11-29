@@ -1,4 +1,4 @@
-# goal: Deploy the image built by the CI workflow
+# goal: Deploy the application on the self-hosted runner
 name: CD
 
 on:
@@ -11,7 +11,16 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Pull latest images and restart containers
+      - name: Generate .env secrets
         run: |
-          docker compose pull
-          docker compose up -d
+          chmod +x ./scripts/setup-env.sh
+          ./scripts/setup-env.sh || {
+            cp .env.example .env
+            sed -i "s/^DB_PASSWORD=.*/DB_PASSWORD=$(openssl rand -hex 16)/" .env
+            sed -i "s/^DB_ROOT_PASSWORD=.*/DB_ROOT_PASSWORD=$(openssl rand -hex 16)/" .env
+            sed -i "s/^JWT_SECRET=.*/JWT_SECRET=$(openssl rand -hex 48)/" .env
+          }
+
+      - name: Build and restart containers
+        run: |
+          docker compose up -d --build
