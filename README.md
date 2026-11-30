@@ -161,7 +161,7 @@ Password rules: 8–72 characters with a lowercase letter, an uppercase letter a
 
 ### Transactions
 
-Every `POST` below **requires an `Idempotency-Key` header** (8–100 characters: letters, digits, `-`, `_` — a UUID works well). See [Idempotency](#idempotency).
+Every `POST` below **requires an `Idempotency-Key` header** (8–100 characters: letters, digits, `-`, `_` — a UUID works well). See [Idempotency](#idempotency)
 
 | Method & path | Body | Description |
 |---|---|---|
@@ -284,7 +284,7 @@ Because the row lock is held until commit, concurrent withdrawals cannot both pa
 | Containers | Non-root users, read-only backend filesystem, all Linux capabilities dropped, `no-new-privileges`, MySQL on an internal-only network and **not published**, health checks and restart policies on every service. |
 | Secrets | Only via `.env`; production refuses a weak/placeholder `JWT_SECRET`; `.env` is git- and docker-ignored. |
 
----
+-
 
 ## HTTPS
 
