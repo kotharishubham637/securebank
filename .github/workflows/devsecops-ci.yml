@@ -28,7 +28,7 @@ jobs:
   sonar-scan:
     uses: ./.github/workflows/sonar_scan.yaml
     secrets: inherit
-
+  
   code-test:
     uses: ./.github/workflows/code_test.yaml
 
