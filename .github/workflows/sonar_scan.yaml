@@ -15,9 +15,10 @@ jobs:
       - name: Start headless SonarQube & generate CI token
         run: |
           set -e
+          sudo sysctl -w vm.max_map_count=524288
           docker network create sonar-net
-          docker run -d --name sonarqube --network sonar-net sonarqube:community
-          docker run --rm --network sonar-net curlimages/curl:latest sh -c 'for i in $(seq 1 60); do curl -sf http://sonarqube:9000/api/system/status | grep -q "\"status\":\"UP\"" && exit 0; sleep 3; done; exit 1'
+          docker run -d --name sonarqube --network sonar-net -e SONAR_ES_BOOTSTRAP_CHECKS_DISABLE=true sonarqube:community
+          docker run --rm --network sonar-net curlimages/curl:latest sh -c 'for i in $(seq 1 60); do curl -sf http://sonarqube:9000/api/system/status | grep -q "\"status\":\"UP\"" && exit 0; sleep 3; done; docker logs sonarqube; exit 1'
           INIT_AUTH=$(printf "admin:admin" | base64 -w 0)
           TEMP_PASS=$(openssl rand -hex 16)
           NEW_AUTH=$(printf "admin:%s" "$TEMP_PASS" | base64 -w 0)
