@@ -16,22 +16,11 @@ jobs:
         run: |
           docker network create sonar-net
           docker run -d --name sonarqube --network sonar-net sonarqube:community
-          
-          # Wait internally until SonarQube is UP (no port exposed to host)
-          docker run --rm --network sonar-net curlimages/curl:latest sh -c '
-            for i in $(seq 1 60); do
-              curl -sf http://sonarqube:9000/api/system/status | grep -q "\"status\":\"UP\"" && exit 0
-              sleep 3
-            done
-            exit 1
-          '
-          
-          # Set password & generate ephemeral token via internal network
-          TOKEN=$(docker run --rm --network sonar-net curlimages/curl:latest sh -c '
-            curl -sf -u admin:admin -X POST "http://sonarqube:9000/api/users/change_password?login=admin&previousPassword=admin&password=StrongTempPassword123!" &&
-            curl -sf -u admin:StrongTempPassword123! -X POST "http://sonarqube:9000/api/user_tokens/generate?name=ci-token"
-          ' | grep -o '"token":"[^"]*' | cut -d'"' -f4)
-          
+          docker run --rm --network sonar-net curlimages/curl:latest sh -c 'for i in $(seq 1 60); do curl -sf http://sonarqube:9000/api/system/status | grep -q "\"status\":\"UP\"" && exit 0; sleep 3; done; exit 1'
+          INIT_AUTH=$(printf "admin:admin" | base64)
+          TEMP_PASS=$(openssl rand -hex 16)
+          NEW_AUTH=$(printf "admin:%s" "$TEMP_PASS" | base64)
+          TOKEN=$(docker run --rm --network sonar-net -e INIT_AUTH="$INIT_AUTH" -e TEMP_PASS="$TEMP_PASS" -e NEW_AUTH="$NEW_AUTH" curlimages/curl:latest sh -c 'curl -sf -H "Authorization: Basic $INIT_AUTH" -X POST "http://sonarqube:9000/api/users/change_password?login=admin&previousPassword=admin&password=$TEMP_PASS" && curl -sf -H "Authorization: Basic $NEW_AUTH" -X POST "http://sonarqube:9000/api/user_tokens/generate?name=ci-token"' | grep -o '"token":"[^"]*' | cut -d'"' -f4)
           echo "::add-mask::$TOKEN"
           echo "SONAR_TOKEN=$TOKEN" >> $GITHUB_ENV
 
@@ -43,4 +32,3 @@ jobs:
             -v "${{ github.workspace }}:/usr/src" \
             sonarsource/sonar-scanner-cli:latest \
             -Dsonar.qualitygate.wait=true
-
